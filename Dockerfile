@@ -1,0 +1,56 @@
+FROM ubuntu:24.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+# 1. Eclipse Temurin 25 JDK
+ENV JAVA_HOME=/opt/java/openjdk
+COPY --from=eclipse-temurin:25-jdk $JAVA_HOME $JAVA_HOME
+ENV PATH="${JAVA_HOME}/bin:${PATH}"
+
+# 2. Tools and Python
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    curl \
+    gnupg \
+    git \
+    jq \
+    ripgrep \
+    fd-find \
+    tree \
+    unzip \
+    zip \
+    openssh-client \
+    python3 \
+    python3-pip \
+    python3-venv \
+    build-essential \
+    && ln -s $(which fdfind) /usr/local/bin/fd
+
+# 3. Docker CLI, Buildx and Docker Compose
+RUN install -m 0755 -d /etc/apt/keyrings \
+    && curl -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg \
+    && chmod a+r /etc/apt/keyrings/docker.gpg \
+    && echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu noble stable" > /etc/apt/sources.list.d/docker.list \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends docker-ce-cli docker-buildx-plugin docker-compose-plugin
+
+# 4. yq (YAML processor)
+RUN ARCH=$(dpkg --print-architecture) && \
+    curl -fsSL "https://github.com/mikefarah/yq/releases/latest/download/yq_linux_${ARCH}" -o /usr/local/bin/yq \
+    && chmod +x /usr/local/bin/yq
+
+# 5. Node.js 22 LTS and OpenCode v2
+RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
+    && apt-get install -y nodejs \
+    && npm install -g @opencode/cli \
+    && rm -rf /var/lib/apt/lists/*
+
+# 6. Create opencode user (UID 1000)
+RUN userdel -r ubuntu 2>/dev/null || true
+
+# 7. Clear DOCKER_HOST to prevent Docker MCP from trying TCP connection
+ENV DOCKER_HOST=
+
+WORKDIR /workspace
+
+ENTRYPOINT ["opencode"]
