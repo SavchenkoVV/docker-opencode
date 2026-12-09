@@ -4,7 +4,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 
 # 1. Eclipse Temurin JDKs (25 and 8)
 ENV JAVA_HOME=/opt/java/openjdk-25
-COPY --from=eclipse-temurin:25-jdk $JAVA_HOME $JAVA_HOME
+COPY --from=eclipse-temurin:25-jdk /opt/java/openjdk $JAVA_HOME
 ENV JAVA_8_HOME=/opt/java/openjdk-8
 COPY --from=eclipse-temurin:8-jdk /opt/java/openjdk $JAVA_8_HOME
 ENV PATH="${JAVA_HOME}/bin:${PATH}"
