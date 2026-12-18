@@ -1,6 +1,7 @@
 FROM ubuntu:24.04
 
 ENV DEBIAN_FRONTEND=noninteractive
+ENV LANG=C.UTF-8
 
 # 1. Eclipse Temurin JDKs (25 and 8)
 ENV JAVA_HOME=/opt/java/openjdk-25
